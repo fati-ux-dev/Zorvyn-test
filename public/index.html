@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zorvyn Finance | Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css?v=1.1">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Overlay -->
+        <div id="login-overlay" class="overlay">
+            <div class="login-card glass">
+                <div class="login-header">
+                    <div class="logo">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Zorvyn Finance</span>
+                    </div>
+                    <h1>Bienvenue</h1>
+                    <p>Connectez-vous pour voir vos finances</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" value="admin@demo.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="password" value="Admin1234!" required>
+                    </div>
+                    <button type="submit" id="login-btn">Connexion</button>
+                    <div id="login-error" class="error-msg"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Container (Hidden until Login) -->
+        <div id="dashboard-container" class="layout hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar glass">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Zorvyn</span>
+                    </div>
+                </div>
+                <nav id="sidebar-nav">
+                    <a href="#" id="nav-dashboard" class="active"><i data-lucide="home"></i> Dashboard</a>
+                    <a href="#" id="nav-revenus"><i data-lucide="arrow-up-right"></i> Revenus</a>
+                    <a href="#" id="nav-depenses"><i data-lucide="arrow-down-left"></i> Dépenses</a>
+                    <a href="#" id="nav-users" class="admin-only hidden"><i data-lucide="users"></i> Utilisateurs</a>
+                    <a href="#" id="nav-settings"><i data-lucide="settings"></i> Paramètres</a>
+                </nav>
+                <div class="sidebar-footer">
+                    <button id="logout-btn"><i data-lucide="log-out"></i> Déconnexion</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <header class="top-header">
+                    <div class="page-info">
+                        <h2 id="view-title">Dashboard Overview</h2>
+                        <p id="today-date"></p>
+                    </div>
+                    <div class="user-profile">
+                        <span id="user-name">...</span>
+                        <div class="avatar" id="user-initials">?</div>
+                    </div>
+                </header>
+
+                <!-- ── Dashboard View ── -->
+                <div id="view-dashboard" class="view">
+                    <!-- Summary Cards -->
+                    <section class="summary-section">
+                        <div class="card glass income">
+                            <div class="card-icon"><i data-lucide="trending-up"></i></div>
+                            <div class="card-content">
+                                <span class="label">Total Revenus</span>
+                                <h3 id="stat-income">0.00 €</h3>
+                            </div>
+                        </div>
+                        <div class="card glass expense">
+                            <div class="card-icon"><i data-lucide="trending-down"></i></div>
+                            <div class="card-content">
+                                <span class="label">Total Dépenses</span>
+                                <h3 id="stat-expense">0.00 €</h3>
+                            </div>
+                        </div>
+                        <div class="card glass balance">
+                            <div class="card-icon"><i data-lucide="wallet"></i></div>
+                            <div class="card-content">
+                                <span class="label">Balance Nette</span>
+                                <h3 id="stat-balance">0.00 €</h3>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Analytics Row -->
+                    <section class="analytics-row">
+                        <div class="chart-container glass">
+                            <div class="chart-header">
+                                <h3>Tendances Mensuelles</h3>
+                                <div class="chart-legend">
+                                    <span class="dot income"></span> Revenus
+                                    <span class="dot expense"></span> Dépenses
+                                    <span class="dot net"></span> Net
+                                </div>
+                            </div>
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                        
+                        <div class="recent-records glass">
+                            <div class="section-header">
+                                <h3>Dernières Activités</h3>
+                                <button class="view-all">Voir tout</button>
+                            </div>
+                            <div class="records-list" id="records-list">
+                                <!-- Records will be injected here -->
+                                <div class="loading">Chargement...</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ── Records View ── -->
+                <div id="view-records" class="view hidden">
+                    <div class="table-container glass">
+                        <div class="table-header">
+                            <h3 id="records-view-subtitle">Toutes les transactions</h3>
+                            <button id="add-record-btn" class="admin-only hidden"><i data-lucide="plus"></i> Ajouter</button>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="records-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Catégorie</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>Montant</th>
+                                        <th class="admin-only hidden">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="records-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Users View ── -->
+                <div id="view-users" class="view hidden">
+                    <div class="table-container glass">
+                        <div class="table-header">
+                            <h3>Gestion des Utilisateurs</h3>
+                            <button id="add-user-btn"><i data-lucide="user-plus"></i> Créer</button>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Prénom/Nom</th>
+                                        <th>Email</th>
+                                        <th>Rôle</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="app.js?v=1.1"></script>
+</body>
+</html>
